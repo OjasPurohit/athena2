@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athena | Scenario controller</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d131b;color:#faf4e8;font:16px system-ui;display:grid;place-items:center;min-height:100vh}
+main{width:min(92vw,600px)}small,output{font:13px monospace;color:#9bdac0}h1{font:normal clamp(32px,6vw,48px) Georgia;margin:12px 0 28px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+button{background:#18222e;color:inherit;border:1px solid #384457;border-radius:10px;text-align:left;padding:22px 14px;font:bold clamp(14px,3vw,19px) system-ui;cursor:pointer}
+button:hover,button:focus-visible{background:#263449;border-color:#dbba7e}button:disabled{opacity:.6}
+b{display:block;color:#dfbc81;font:13px monospace;margin-bottom:28px}p{color:#9baabc;font-size:14px}
+</style>
+<main><small>ATHENA &nbsp; / &nbsp; LAPTOP 02</small><h1>Scenario controller</h1>
+<section>
+<button id="normal"><b>01 · BASELINE</b>Benign session</button>
+<button id="burst"><b>02 · SINGLE USER</b>Brute-force</button>
+<button id="spray"><b>03 · MULTIPLE USERS</b>Credential spray</button>
+<button id="wave"><b>04 · SIX SOURCES</b>DDoS replay</button>
+</section><output>Ready to send</output><p>Synthetic events only. Watch the SOC dashboard on laptop 1.</p></main>
+<script>
+const buttons=document.querySelectorAll("button"), statusLine=document.querySelector("output");
+for(const button of buttons) button.onclick=async()=>{
+ buttons.forEach(b=>b.disabled=true);
+ statusLine.textContent="Sending…";
+ try{
+  const res=await fetch(location.pathname+"/"+button.id,{method:"POST",headers:{"X-Demo":"1"},signal:AbortSignal.timeout(8000)});
+  if(!res.ok) throw Error();
+  statusLine.textContent="Recorded · "+await res.text();
+ }catch{statusLine.textContent="Check Wi-Fi and reopen the latest controller link."}
+ finally{buttons.forEach(b=>b.disabled=false)}
+};
+</script></html>
